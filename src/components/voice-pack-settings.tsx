@@ -68,8 +68,8 @@ export function VoicePackSettings({ packs, onChange }: Props) {
       </div>
       {desktop ? (
         <p className="text-xs leading-relaxed text-muted">
-          Download voices onto this device. KittenTTS gives the standard voices; Kokoro adds Butler and
-          the Indian English voices. Packs installed with <code className="text-fg">nvr voices install</code> on
+          Download voices onto this device. KittenTTS gives the standard voices; Kokoro adds 28 natural
+          American, British, and Indian English voices. Try any of them in the voice picker, and switch whenever you like. Packs installed with <code className="text-fg">nvr voices install</code> on
           this computer are shared with the app.
         </p>
       ) : <p className="text-xs leading-relaxed text-muted">

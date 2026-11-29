@@ -17,7 +17,7 @@ how to build it, what is done, and how it gets to users.
   `src/lib/platform/desktop.ts`.
 - **Speech.** [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) runs in
   Rust (`src-tauri/src/speech/`): KittenTTS for the standard voices and Kokoro
-  for Butler, Mira, and Arjun. No Python and no espeak-ng (GPL), so the app
+  for its 28 voices. No Python and no espeak-ng (GPL), so the app
   stays MIT. Text is turned into phonemes in Rust:
   1. **Cleanup** (`normalize.rs`): times, money, percentages, ordinals, years,
      and other numbers become words ("6:30 a.m." becomes "six thirty A M").
@@ -27,8 +27,9 @@ how to build it, what is done, and how it gets to users.
      reads words that are not in the dictionary, such as names, instead of
      spelling them letter by letter. Short all-caps words are still spelled
      as acronyms.
-  4. **Kokoro** uses the pack's British lexicon first, so Butler keeps his
-     accent, and converts anything else to Kokoro's symbols.
+  4. **Kokoro** uses the pack's lexicon for the speaker's accent first: American
+     for `af_`/`am_` speakers, British for the rest, so Butler keeps his accent.
+     It converts anything else to Kokoro's symbols.
   OmniVoice needs PyTorch and stays with the script install (`scripts/install.sh`).
 
 ## Status
@@ -48,7 +49,7 @@ What the app does today:
 - The full reader UI, queue, settings, themes, and audio downloads (WAV).
 - **Generated voices on the device.** On first launch the app downloads the
   KittenTTS pack (about 67 MB) in the background, like the script installer
-  does. Kokoro (Butler, Mira, Arjun, about 130 MB) is one click in
+  does. Kokoro (28 voices, about 130 MB) is one click in
   **Settings > Voice packs**. A pack removed there is not downloaded again.
 - Packs are stored in the same folder as `nvr voices install`, so a pack
   installed either way works for both.

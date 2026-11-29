@@ -263,7 +263,7 @@ fi
 if [[ -n "${VS_PY}" ]] && "${VS_PY}" "${PACKS}" check kokoro >/dev/null 2>&1; then
   skip "Kokoro is already installed"
 else
-  skip "Kokoro is optional (Butler and Indian English). Install it later from Settings or with: nvr voices install kokoro"
+  skip "Kokoro is optional (28 American, British, and Indian English voices). Install it later from Settings or with: nvr voices install kokoro"
 fi
 
 log ""

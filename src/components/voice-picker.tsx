@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Command } from "cmdk";
 import { Check, ChevronsUpDown, Loader2, Star, Volume2 } from "lucide-react";
-import { packIdForVoice, type VoicePackStatus } from "@/lib/voice-packs";
+import { formatPackSize, packIdForVoice, type VoicePackStatus } from "@/lib/voice-packs";
 import { groupVoices, voiceBadges, voiceSearchText } from "@/lib/voice-picker";
 import { voiceById, type Voice } from "@/lib/voices";
 
@@ -17,6 +17,7 @@ type Props = {
   onToggleFavorite: (id: string) => void;
   ttsModel: string;
   packs?: VoicePackStatus[] | null;
+  onOpenSettings?: () => void;
   compact?: boolean;
   id?: string;
 };
@@ -32,11 +33,13 @@ export function VoicePicker({
   onToggleFavorite,
   ttsModel,
   packs,
+  onOpenSettings,
   compact = false,
   id,
 }: Props) {
   const [open, setOpen] = useState(false);
   const selected = voices.find((voice) => voice.id === value) ?? (value === "device" ? voiceById("device") : voiceById(value));
+  const kokoro = packs?.find((pack) => pack.id === "kokoro" && !pack.installed);
   const engines = useMemo(() => {
     const map: Record<string, string> = {};
     if (!packs) return map;
@@ -157,6 +160,25 @@ export function VoicePicker({
               ))}
             </Command.List>
           </Command>
+          {kokoro && onOpenSettings ? (
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-line px-2 pt-3 pb-1">
+              <p className="text-xs leading-relaxed text-muted">
+                {kokoro.installing
+                  ? "Kokoro is downloading. Its voices will show up here."
+                  : `Get ${kokoro.voices.length} more natural voices free (${formatPackSize(kokoro.sizeBytes)}). Try or switch any time.`}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenSettings();
+                }}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full btn-accent px-3 text-xs font-semibold"
+              >
+                {kokoro.installing ? "See progress" : "Open Settings"}
+              </button>
+            </div>
+          ) : null}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

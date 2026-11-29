@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
+import re
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -29,6 +32,27 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(nvr_say.resolve_route("butler", "kittentts")["voice"], "bm_george")
         self.assertEqual(nvr_say.resolve_route("mira", "omnivoice")["provider"], "kokoro")
         self.assertEqual(nvr_say.resolve_route("arjun", "kittentts")["voice"], "hm_omega")
+
+    def test_kokoro_voices_match_the_catalog_and_helper(self):
+        root = Path(__file__).resolve().parent
+        catalog = json.loads((root.parent / "voices" / "catalog.json").read_text(encoding="utf-8"))
+        pack = next(item for item in catalog["packs"] if item["id"] == "kokoro")
+        self.assertEqual({v["id"] for v in pack["voices"]}, set(nvr_say.KOKORO_SPEAKERS))
+        self.assertTrue(set(nvr_say.KOKORO_SPEAKERS) <= set(nvr_say.VOICE_IDS))
+        self.assertEqual(nvr_say.resolve_route("heart", "kittentts")["voice"], "af_heart")
+        spec = importlib.util.spec_from_file_location("kokoro_server", root / "kokoro-server.py")
+        server = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, str(root))
+        try:
+            spec.loader.exec_module(server)
+        finally:
+            sys.path.remove(str(root))
+        self.assertEqual(set(server.VOICES), set(nvr_say.KOKORO_SPEAKERS.values()))
+        self.assertIsNone(server.resolve_sid("not-a-speaker"))
+        # The app's Rust speaker table must use the same ids.
+        rust = (root.parent / "src-tauri" / "src" / "speech" / "mod.rs").read_text(encoding="utf-8")
+        table = {name: int(sid) for name, sid in re.findall(r'\("([abh][fm]_[a-z]+)", (\d+)\)', rust)}
+        self.assertEqual(table, server.VOICES)
 
     def test_omnivoice_is_marked_slow(self):
         route = nvr_say.resolve_route("eve", "omnivoice")

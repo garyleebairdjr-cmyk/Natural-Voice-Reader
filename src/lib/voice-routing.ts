@@ -1,4 +1,5 @@
 /** Route a reader voice to the engine that can actually produce it. */
+import { KOKORO_ENGLISH_VOICES } from "./kokoro-voices.ts";
 
 export type SpeechProvider = "kokoro" | "voicestudio";
 
@@ -14,19 +15,20 @@ export type SpeechRoute = {
   label: string;
 };
 
-/** Official Kokoro-82M speakers used for Butler and Indian English. */
+/** Official Kokoro-82M speaker for each reader voice that uses Kokoro. */
 export const KOKORO_SPEAKERS: Record<string, string> = {
   butler: "bm_george",
   mira: "hf_alpha",
   arjun: "hm_omega",
+  ...Object.fromEntries(KOKORO_ENGLISH_VOICES.map((voice) => [voice.id, voice.speaker])),
 };
 
 export function isSpecialtyVoice(voiceId: string): boolean {
-  return voiceId in KOKORO_SPEAKERS;
+  return Object.hasOwn(KOKORO_SPEAKERS, voiceId);
 }
 
 export function resolveSpeechRoute(voiceId: string, selectedModel: string): SpeechRoute {
-  const kokoro = KOKORO_SPEAKERS[voiceId];
+  const kokoro = isSpecialtyVoice(voiceId) ? KOKORO_SPEAKERS[voiceId] : undefined;
   if (kokoro) {
     return {
       provider: "kokoro",

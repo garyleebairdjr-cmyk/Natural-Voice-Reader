@@ -4,7 +4,7 @@
  * - Page reading: Rust fetches (no CORS, same public-address checks as the
  *   web server); text extraction is shared with the server.
  * - Speech: sherpa-onnx in Rust (KittenTTS for the standard voices, Kokoro
- *   for Butler, Mira, and Arjun). Without a pack, the device voice is used.
+ *   for its own voices). Without a pack, the device voice is used.
  * - Voice packs: the KittenTTS and Kokoro sherpa-onnx archives, stored in
  *   the same data folder as `nvr voices install`. OmniVoice needs Python and
  *   stays with the script install, so it is not listed here.

@@ -1252,6 +1252,7 @@ export function LaneApp() {
         onToggleFavorite={toggleFavorite}
         ttsModel={ttsModel}
         packs={packs}
+        onOpenSettings={() => setSettingsOpen(true)}
         compact={compact}
       />
     );
@@ -1936,8 +1937,8 @@ export function LaneApp() {
 
           <p className="nvr-hide-in-focus px-1 text-xs leading-relaxed text-muted">
             {isDesktopApp()
-              ? "Generated voices run on this device once a voice pack is installed in Settings: KittenTTS for the standard voices, Kokoro for Butler and the Indian English voices. Without a pack, the device voice is used. The first sentence starts as soon as it is ready."
-              : "Generated voices come from local VoiceStudio on port 3900, from the Kokoro helper on port 3901 for Butler and the Indian English voices, then from xAI if a key is set. Otherwise the browser device voice is used and every named voice will sound the same. The first sentence starts as soon as it is ready."}
+              ? "Generated voices run on this device once a voice pack is installed in Settings: KittenTTS for the standard voices, Kokoro for Butler and 27 more natural voices. Without a pack, the device voice is used. The first sentence starts as soon as it is ready."
+              : "Generated voices come from local VoiceStudio on port 3900, from the Kokoro helper on port 3901 for Butler and the other Kokoro voices, then from xAI if a key is set. Otherwise the browser device voice is used and every named voice will sound the same. The first sentence starts as soon as it is ready."}
           </p>
 
           <section className="nvr-hide-in-focus glass flex flex-col gap-3 rounded-[1.5rem] p-4 sm:p-5" aria-labelledby="nvr-queue-title">

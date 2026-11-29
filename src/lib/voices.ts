@@ -1,3 +1,5 @@
+import { KOKORO_ENGLISH_VOICES } from "./kokoro-voices.ts";
+
 export type Voice = {
   id: string;
   name: string;
@@ -62,6 +64,7 @@ export const VOICES: Voice[] = [
   { id: "lumen", name: "Lumen", note: "Warm educator", language: "en", gender: "male" },
   { id: "iris", name: "Iris", note: "Upbeat and light", language: "en", gender: "female" },
   { id: "castor", name: "Castor", note: "Easygoing", language: "en", gender: "male" },
+  ...KOKORO_ENGLISH_VOICES.map(({ speaker: _speaker, ...voice }): Voice => voice),
 ];
 
 const IDS = new Set(VOICES.map((v) => v.id));

@@ -13,6 +13,7 @@ import io
 import json
 import os
 import sys
+import threading
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,18 +24,50 @@ from nvr_paths import kokoro_model_dir
 # The on-disk pack still contains the full 54-speaker table; trimming
 # voices.bin is unsafe without regenerating model metadata.
 VOICES = {
+    "af_alloy": 0,
+    "af_aoede": 1,
+    "af_bella": 2,
+    "af_heart": 3,
+    "af_jessica": 4,
+    "af_kore": 5,
+    "af_nicole": 6,
+    "af_nova": 7,
+    "af_river": 8,
+    "af_sarah": 9,
+    "af_sky": 10,
+    "am_echo": 12,
+    "am_eric": 13,
+    "am_fenrir": 14,
+    "am_liam": 15,
+    "am_michael": 16,
+    "am_onyx": 17,
+    "am_puck": 18,
+    "bf_alice": 20,
+    "bf_emma": 21,
+    "bf_isabella": 22,
+    "bf_lily": 23,
+    "bm_daniel": 24,
+    "bm_fable": 25,
     "bm_george": 26,
+    "bm_lewis": 27,
     "hf_alpha": 31,
     "hm_omega": 33,
 }
 
+AMERICAN_SIDS = frozenset(sid for name, sid in VOICES.items() if name.startswith("a"))
+
 DEFAULT_CACHE = kokoro_model_dir()
 
+# One engine per English accent, because each uses its own pronunciation list.
+# British loads at startup; American loads on first use to save memory.
 _tts = None
+_tts_us = None
+_us_lock = threading.Lock()
 _model_dir = None
+_threads = 1
 
 
-def model_paths(root: Path) -> dict[str, str]:
+def model_paths(root: Path, american: bool = False) -> dict[str, str]:
     model = root / "model.int8.onnx"
     if not model.is_file():
         model = root / "model.onnx"
@@ -43,8 +76,8 @@ def model_paths(root: Path) -> dict[str, str]:
     data_dir = root / "espeak-ng-data"
     gb = root / "lexicon-gb-en.txt"
     us = root / "lexicon-us-en.txt"
-    # English only: Butler uses the GB lexicon. Do not load the Chinese lexicon.
-    lex_en = gb if gb.is_file() else us
+    # English only. Do not load the Chinese lexicon.
+    lex_en = us if american or not gb.is_file() else gb
     lexicon_parts = [str(lex_en)] if lex_en.is_file() else []
     if not model.is_file() or not voices.is_file() or not tokens.is_file():
         raise FileNotFoundError(f"Kokoro model files are missing in {root}")
@@ -57,11 +90,10 @@ def model_paths(root: Path) -> dict[str, str]:
     }
 
 
-def load_tts(root: Path, threads: int):
-    global _tts, _model_dir
+def build_tts(root: Path, threads: int, american: bool = False):
     import sherpa_onnx
 
-    paths = model_paths(root)
+    paths = model_paths(root, american)
     cfg = sherpa_onnx.OfflineTtsConfig(
         model=sherpa_onnx.OfflineTtsModelConfig(
             kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
@@ -70,6 +102,7 @@ def load_tts(root: Path, threads: int):
                 tokens=paths["tokens"],
                 data_dir=paths["data_dir"],
                 lexicon=paths["lexicon"],
+                lang="en-us" if american else "",
             ),
             num_threads=max(1, threads),
             provider="cpu",
@@ -77,9 +110,26 @@ def load_tts(root: Path, threads: int):
     )
     if not cfg.validate():
         raise RuntimeError("Kokoro config is invalid. Check the model directory.")
-    _tts = sherpa_onnx.OfflineTts(cfg)
+    return sherpa_onnx.OfflineTts(cfg)
+
+
+def load_tts(root: Path, threads: int):
+    global _tts, _model_dir, _threads
+    _tts = build_tts(root, threads)
     _model_dir = str(root)
+    _threads = threads
     return _tts
+
+
+def engine_for(sid: int):
+    """The British engine, or the American one for af_/am_ speakers."""
+    global _tts_us
+    if sid not in AMERICAN_SIDS:
+        return _tts
+    with _us_lock:
+        if _tts_us is None:
+            _tts_us = build_tts(Path(_model_dir), _threads, american=True)
+        return _tts_us
 
 
 def pcm16_wav(samples, rate: int) -> bytes:
@@ -96,13 +146,11 @@ def pcm16_wav(samples, rate: int) -> bytes:
     return buf.getvalue()
 
 
-def resolve_sid(voice: str) -> int:
+def resolve_sid(voice: str) -> int | None:
     raw = (voice or "").strip()
     if raw.isdigit():
         return int(raw)
-    if raw in VOICES:
-        return VOICES[raw]
-    return VOICES["bm_george"]
+    return VOICES.get(raw)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -155,13 +203,16 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "A spoken piece is too long."})
             return
         sid = resolve_sid(str(data.get("voice") or "bm_george"))
+        if sid is None:
+            self._send_json(400, {"error": "Unknown Kokoro voice."})
+            return
         try:
             speed = float(data.get("speed") or 1.0)
         except (TypeError, ValueError):
             speed = 1.0
         speed = min(1.5, max(0.7, speed))
         try:
-            audio = _tts.generate(text, sid=sid, speed=speed)
+            audio = engine_for(sid).generate(text, sid=sid, speed=speed)
         except Exception as err:
             self._send_json(500, {"error": f"Kokoro failed: {err}"})
             return
