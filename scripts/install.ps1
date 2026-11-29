@@ -162,7 +162,7 @@ if ((Test-Path $VsPython) -and (Test-Path $Packs)) {
     if ($LASTEXITCODE -eq 0) {
         Write-Skip "Kokoro is already installed"
     } else {
-        Write-Skip "Kokoro is optional (Butler and Indian English). Install it later from Settings or with: nvr voices install kokoro"
+        Write-Skip "Kokoro is optional (28 American, British, and Indian English voices). Install it later from Settings or with: nvr voices install kokoro"
     }
 }
 

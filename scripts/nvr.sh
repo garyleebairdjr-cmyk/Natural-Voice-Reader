@@ -395,7 +395,7 @@ start_kokoro() {
     -H "Content-Type: application/json" \
     -d '{"model":"kokoro","input":"The voice engine is ready.","voice":"bm_george","speed":1}' \
     -o /tmp/nvr-kokoro-warmup.wav && [[ "$(wc -c < /tmp/nvr-kokoro-warmup.wav)" -gt 64 ]]; then
-    log "Kokoro is ready (Butler and Indian English voices)."
+    log "Kokoro is ready (Butler and the other Kokoro voices)."
   else
     log "Kokoro is up but the warm-up clip was empty. See ${KOKORO_LOG}."
   fi
@@ -410,7 +410,7 @@ if [[ -z "${py}" ]]; then
 fi
 if [[ -n "${py}" ]] && "${py}" "${SCRIPT_DIR}/voice-packs.py" check kokoro >/dev/null 2>&1; then
   if ! start_kokoro; then
-    log "Continuing without Kokoro. Butler and the Indian English voices will be unavailable until it starts."
+    log "Continuing without Kokoro. Butler and the other Kokoro voices will be unavailable until it starts."
   fi
 else
   log "Kokoro is not installed. Install it from Settings or with: nvr voices install kokoro"

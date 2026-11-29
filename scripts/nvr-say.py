@@ -47,6 +47,31 @@ VOICE_IDS = (
     "lumen",
     "iris",
     "castor",
+    "heart",
+    "bella",
+    "nicole",
+    "aoede",
+    "kore",
+    "sarah",
+    "alloy",
+    "nova",
+    "sky",
+    "jessica",
+    "river",
+    "fenrir",
+    "michael",
+    "puck",
+    "echo",
+    "eric",
+    "liam",
+    "onyx",
+    "emma",
+    "isabella",
+    "alice",
+    "lily",
+    "fable",
+    "daniel",
+    "lewis",
 )
 
 REMOVED_VOICE_IDS = frozenset({"aiko", "haru", "lena", "jonas"})
@@ -56,6 +81,31 @@ KOKORO_SPEAKERS = {
     "butler": "bm_george",
     "mira": "hf_alpha",
     "arjun": "hm_omega",
+    "heart": "af_heart",
+    "bella": "af_bella",
+    "nicole": "af_nicole",
+    "aoede": "af_aoede",
+    "kore": "af_kore",
+    "sarah": "af_sarah",
+    "alloy": "af_alloy",
+    "nova": "af_nova",
+    "sky": "af_sky",
+    "jessica": "af_jessica",
+    "river": "af_river",
+    "fenrir": "am_fenrir",
+    "michael": "am_michael",
+    "puck": "am_puck",
+    "echo": "am_echo",
+    "eric": "am_eric",
+    "liam": "am_liam",
+    "onyx": "am_onyx",
+    "emma": "bf_emma",
+    "isabella": "bf_isabella",
+    "alice": "bf_alice",
+    "lily": "bf_lily",
+    "fable": "bm_fable",
+    "daniel": "bm_daniel",
+    "lewis": "bm_lewis",
 }
 
 # KittenTTS has eight presets. Map the reader voices onto them, same as the app.
@@ -101,6 +151,31 @@ VOICE_NOTES = {
     "lumen": "Warm educator",
     "iris": "Upbeat and light",
     "castor": "Easygoing",
+    "heart": "American. Higher voice. Kokoro's top-rated voice.",
+    "bella": "American. Higher voice. Highly rated.",
+    "nicole": "American. Lower voice, unhurried. Highly rated.",
+    "aoede": "American. Medium voice.",
+    "kore": "American. Lower voice.",
+    "sarah": "American. Higher voice.",
+    "alloy": "American. Lower voice.",
+    "nova": "American. Lower voice, quiet.",
+    "sky": "American. Lower voice.",
+    "jessica": "American. Higher voice. Less training data.",
+    "river": "American. Medium voice. Less training data.",
+    "fenrir": "American. Higher voice.",
+    "michael": "American. Medium voice.",
+    "puck": "American. Medium voice.",
+    "echo": "American. Lower voice. Less training data.",
+    "eric": "American. Higher voice. Less training data.",
+    "liam": "American. Medium voice. Less training data.",
+    "onyx": "American. Deep voice. Less training data.",
+    "emma": "British. Medium voice. Highly rated.",
+    "isabella": "British. Higher voice.",
+    "alice": "British. Higher voice, unhurried. Less training data.",
+    "lily": "British. Medium voice, unhurried. Less training data.",
+    "fable": "British. Medium voice, unhurried.",
+    "daniel": "British. Medium voice. Less training data.",
+    "lewis": "British. Deep voice. Less training data.",
 }
 
 
@@ -278,7 +353,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--text", "-t", help="Text to speak. If omitted, remaining arguments or stdin are used.")
     parser.add_argument("--out", "-o", help="Output file, or - for raw audio on stdout.")
     parser.add_argument("--voice", "-v", default=DEFAULT_VOICE_ID, help=f"Reader voice id (default: {DEFAULT_VOICE_ID}).")
-    parser.add_argument("--model", default=None, help="kittentts (default) or omnivoice. Ignored for Butler, Mira, and Arjun.")
+    parser.add_argument("--model", default=None, help="kittentts (default) or omnivoice. Ignored for Kokoro voices such as Butler and Heart.")
     parser.add_argument("--speed", type=float, default=1.0, help="Playback speed from 0.7 to 1.5 (default: 1).")
     parser.add_argument("--list-voices", action="store_true", help="List built-in voice ids and exit.")
     parser.add_argument("--route-only", action="store_true", help=argparse.SUPPRESS)

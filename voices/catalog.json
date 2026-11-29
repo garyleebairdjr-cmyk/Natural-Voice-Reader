@@ -151,7 +151,7 @@
     {
       "id": "kokoro",
       "name": "Kokoro",
-      "description": "Butler (British) and Indian English voices (Mira, Arjun). Apache-2.0.",
+      "description": "28 natural voices: American, British (including Butler), and Indian English (Mira, Arjun). Apache-2.0.",
       "engine": "kokoro",
       "installByDefault": false,
       "commercialUse": true,
@@ -199,6 +199,206 @@
           "note": "Calm, natural Indian English.",
           "language": "en-IN",
           "accent": "indian",
+          "gender": "male"
+        },
+        {
+          "id": "heart",
+          "name": "Heart",
+          "note": "Higher voice. Kokoro's top-rated voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "bella",
+          "name": "Bella",
+          "note": "Higher voice. Highly rated.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "nicole",
+          "name": "Nicole",
+          "note": "Lower voice, unhurried. Highly rated.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "aoede",
+          "name": "Aoede",
+          "note": "Medium voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "kore",
+          "name": "Kore",
+          "note": "Lower voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "sarah",
+          "name": "Sarah",
+          "note": "Higher voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "alloy",
+          "name": "Alloy",
+          "note": "Lower voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "nova",
+          "name": "Nova",
+          "note": "Lower voice, quiet.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "sky",
+          "name": "Sky",
+          "note": "Lower voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "jessica",
+          "name": "Jessica",
+          "note": "Higher voice. Less training data.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "river",
+          "name": "River",
+          "note": "Medium voice. Less training data.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "female"
+        },
+        {
+          "id": "fenrir",
+          "name": "Fenrir",
+          "note": "Higher voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "male"
+        },
+        {
+          "id": "michael",
+          "name": "Michael",
+          "note": "Medium voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "male"
+        },
+        {
+          "id": "puck",
+          "name": "Puck",
+          "note": "Medium voice.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "male"
+        },
+        {
+          "id": "echo",
+          "name": "Echo",
+          "note": "Lower voice. Less training data.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "male"
+        },
+        {
+          "id": "eric",
+          "name": "Eric",
+          "note": "Higher voice. Less training data.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "male"
+        },
+        {
+          "id": "liam",
+          "name": "Liam",
+          "note": "Medium voice. Less training data.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "male"
+        },
+        {
+          "id": "onyx",
+          "name": "Onyx",
+          "note": "Deep voice. Less training data.",
+          "language": "en-US",
+          "accent": "american",
+          "gender": "male"
+        },
+        {
+          "id": "emma",
+          "name": "Emma",
+          "note": "Medium voice. Highly rated.",
+          "language": "en-GB",
+          "accent": "british",
+          "gender": "female"
+        },
+        {
+          "id": "isabella",
+          "name": "Isabella",
+          "note": "Higher voice.",
+          "language": "en-GB",
+          "accent": "british",
+          "gender": "female"
+        },
+        {
+          "id": "alice",
+          "name": "Alice",
+          "note": "Higher voice, unhurried. Less training data.",
+          "language": "en-GB",
+          "accent": "british",
+          "gender": "female"
+        },
+        {
+          "id": "lily",
+          "name": "Lily",
+          "note": "Medium voice, unhurried. Less training data.",
+          "language": "en-GB",
+          "accent": "british",
+          "gender": "female"
+        },
+        {
+          "id": "fable",
+          "name": "Fable",
+          "note": "Medium voice, unhurried.",
+          "language": "en-GB",
+          "accent": "british",
+          "gender": "male"
+        },
+        {
+          "id": "daniel",
+          "name": "Daniel",
+          "note": "Medium voice. Less training data.",
+          "language": "en-GB",
+          "accent": "british",
+          "gender": "male"
+        },
+        {
+          "id": "lewis",
+          "name": "Lewis",
+          "note": "Deep voice. Less training data.",
+          "language": "en-GB",
+          "accent": "british",
           "gender": "male"
         }
       ]

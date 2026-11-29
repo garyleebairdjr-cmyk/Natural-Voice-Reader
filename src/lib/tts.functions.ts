@@ -351,7 +351,7 @@ async function speakKokoro(input: SpeakInput, voice: string): Promise<SpeechResu
     }
     return {
       ok: false,
-      error: "The Kokoro voice helper is not running. Start the reader with nvr so Butler and the accented English voices are available.",
+      error: "The Kokoro voice helper is not running. Start the reader with nvr so Butler and the other Kokoro voices are available.",
     };
   }
   if (!res.ok) {

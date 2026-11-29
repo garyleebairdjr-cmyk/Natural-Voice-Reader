@@ -33,7 +33,7 @@ both modes.
 - npm
 - Optional: a local VoiceStudio API on `http://127.0.0.1:3900` (preferred for
   generated voices) and a local Kokoro helper on `http://127.0.0.1:3901` for
-  Butler and the Indian English voices
+  Butler and the other Kokoro voices
 - Optional: an `XAI_API_KEY` in the server environment as a cloud fallback.
   Without VoiceStudio or that key, the app uses this browser's device voice.
 
@@ -43,8 +43,8 @@ The script-based bootstrap checks for Node.js 22+, uv, Python 3.11, the
 reader's npm dependencies, and a pinned VoiceStudio checkout. Missing pieces
 are installed. KittenTTS weights download on demand from Hugging Face into
 the per-user data directory, with progress shown in the reader UI. That is the only
-pack the installer adds by default. Optional packs such as Kokoro (Butler and
-Indian English) and OmniVoice are installed later from **Settings > Voice packs**
+pack the installer adds by default. Optional packs such as Kokoro (28 American,
+British, and Indian English voices) and OmniVoice are installed later from **Settings > Voice packs**
 or with `nvr voices install <id>`. OmniVoice weights are larger and CC-BY-NC
 (not for commercial use); `--with-omnivoice` still fetches that pack at install
 time if you want it immediately.
@@ -75,7 +75,7 @@ A packaged app for macOS, Windows, Linux, and Android is being built with
 [Tauri 2](https://tauri.app) in `src-tauri/`. It uses the same reader UI as
 the web build and speaks on the device with
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx): KittenTTS for the
-standard voices and Kokoro for Butler, Mira, and Arjun. It needs no Python,
+standard voices and Kokoro for 28 more natural voices. It needs no Python,
 VoiceStudio, or espeak-ng. Numbers, times, and money are read as words, and
 names that are not in the dictionary are pronounced by a small built-in
 neural model instead of being spelled out.
@@ -154,8 +154,9 @@ echo "Dinner is ready." | nvr say --out /tmp/nvr-say.mp3
 
 `--out -` writes raw MP3 bytes to stdout. Use `--keep` if you are making
 several clips and want VoiceStudio or Kokoro to stay up. Use `--model omnivoice`
-for the slower high-quality engine on the standard voices. Butler, Mira, and
-Arjun always use Kokoro, so the accent is not replaced.
+for the slower high-quality engine on the standard voices. Butler, Heart,
+and the other Kokoro voices always use Kokoro, so the accent is not replaced.
+Run `nvr say --list-voices` to see every voice and its engine.
 
 ### Play the clip on a speaker or clock
 
@@ -204,11 +205,13 @@ for the other two steps. This CLI only does the "speak this text" part.
 ## Local voices (VoiceStudio)
 
 The reader prefers a local VoiceStudio server and speaks sentence by sentence
-so playback can start before a whole card is ready. Butler (British) and the
-Indian English voices (Mira, Arjun) use a small Kokoro helper on port 3901.
+so playback can start before a whole card is ready. The Kokoro voices
+(American, British including Butler, and Indian English) use a small Kokoro
+helper on port 3901. American voices load their own pronunciation list the
+first time one is used, which takes a few seconds and about 200 MB of memory.
 If VoiceStudio is down, the original KittenTTS/OmniVoice voices fall back to
-xAI when `XAI_API_KEY` is set, then to this browser's device voice. Butler and
-the Indian English voices do not fall back, so the accent is not silently
+xAI when `XAI_API_KEY` is set, then to this browser's device voice. The
+Kokoro voices do not fall back, so the accent is not silently
 replaced.
 
 `nvr` pins one exact VoiceStudio engine (`kittentts` by default, or
@@ -229,7 +232,8 @@ pinned revision, file checksums where feasible, size, SPDX license, and
 whether it may be used commercially. The current packs are:
 
 - **kittentts** — default, Apache-2.0, the standard English voices
-- **kokoro** — optional, Apache-2.0, Butler (British), Mira, and Arjun
+- **kokoro** — optional, Apache-2.0, 28 voices: 18 American, 8 British (including
+  Butler), and 2 Indian English (Mira and Arjun)
 - **omnivoice** — optional, CC-BY-NC, enables **Best quality (slow)**
 
 Installed voices appear in the searchable voice picker, grouped by accent or

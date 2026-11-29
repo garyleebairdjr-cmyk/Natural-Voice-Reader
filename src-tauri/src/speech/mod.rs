@@ -1,5 +1,5 @@
 //! On-device speech with sherpa-onnx: KittenTTS for the standard voices and
-//! Kokoro for Butler, Mira, and Arjun. No Python, no espeak-ng.
+//! Kokoro for its American, British, and Indian English voices. No Python, no espeak-ng.
 //!
 //! Text is normalized (numbers and symbols become words), turned into
 //! phonemes in Rust (see `english` and `kokoro`), and handed to sherpa-onnx
@@ -10,7 +10,8 @@ pub mod kokoro;
 pub mod neural;
 pub mod normalize;
 
-use std::collections::HashSet;
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -20,7 +21,7 @@ use sherpa_onnx::{
 };
 
 use english::EnglishG2p;
-use kokoro::KokoroLexicon;
+use kokoro::{Accent, KokoroLexicon};
 
 pub const KITTEN_DIR: &str = "kitten-mini-en-v0_8";
 pub const KOKORO_DIR: &str = "kokoro-int8-multi-lang-v1_0";
@@ -31,7 +32,36 @@ const KITTEN_SPEAKERS: [&str; 8] = [
     "expr-voice-4-m", "expr-voice-4-f", "expr-voice-5-m", "expr-voice-5-f",
 ];
 /// Speaker ids in kokoro-multi-lang-v1_0 used by the reader.
-const KOKORO_SPEAKERS: [(&str, i32); 3] = [("bm_george", 26), ("hf_alpha", 31), ("hm_omega", 33)];
+const KOKORO_SPEAKERS: [(&str, i32); 28] = [
+    ("af_alloy", 0),
+    ("af_aoede", 1),
+    ("af_bella", 2),
+    ("af_heart", 3),
+    ("af_jessica", 4),
+    ("af_kore", 5),
+    ("af_nicole", 6),
+    ("af_nova", 7),
+    ("af_river", 8),
+    ("af_sarah", 9),
+    ("af_sky", 10),
+    ("am_echo", 12),
+    ("am_eric", 13),
+    ("am_fenrir", 14),
+    ("am_liam", 15),
+    ("am_michael", 16),
+    ("am_onyx", 17),
+    ("am_puck", 18),
+    ("bf_alice", 20),
+    ("bf_emma", 21),
+    ("bf_isabella", 22),
+    ("bf_lily", 23),
+    ("bm_daniel", 24),
+    ("bm_fable", 25),
+    ("bm_george", 26),
+    ("bm_lewis", 27),
+    ("hf_alpha", 31),
+    ("hm_omega", 33),
+];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Engine {
@@ -49,7 +79,9 @@ struct Loaded {
 struct Inner {
     english: Option<EnglishG2p>,
     kitten: Option<Loaded>,
-    kokoro: Option<(Loaded, KokoroLexicon)>,
+    kokoro: Option<Loaded>,
+    /// Pronunciation lists for the loaded Kokoro pack, read on first use.
+    lexicons: HashMap<Accent, KokoroLexicon>,
 }
 
 #[derive(Default)]
@@ -158,14 +190,25 @@ impl Speech {
             }
             Engine::Kokoro => {
                 let dir = sherpa_root.join(KOKORO_DIR);
-                if inner.kokoro.as_ref().is_none_or(|(l, _)| l.dir != dir) {
-                    let lexicon = KokoroLexicon::load(&dir.join("lexicon-gb-en.txt"))
-                        .map_err(|_| "The Kokoro pack is incomplete. Reinstall it in Settings.".to_string())?;
-                    inner.kokoro = Some((load(&dir, Engine::Kokoro)?, lexicon));
+                let sid = KOKORO_SPEAKERS
+                    .iter()
+                    .find(|(s, _)| *s == speaker)
+                    .map(|(_, id)| *id)
+                    .ok_or("That voice is not in this version of the app.")?;
+                if inner.kokoro.as_ref().is_none_or(|l| l.dir != dir) {
+                    inner.lexicons.clear();
+                    inner.kokoro = Some(load(&dir, Engine::Kokoro)?);
                 }
-                let (loaded, lexicon) = inner.kokoro.as_ref().unwrap();
-                let sid = KOKORO_SPEAKERS.iter().find(|(s, _)| *s == speaker).map(|(_, id)| *id).unwrap_or(26);
-                (loaded, lexicon.phonemes(&normalized, english), sid)
+                let accent = Accent::of_speaker(speaker);
+                let lexicon = match inner.lexicons.entry(accent) {
+                    Entry::Occupied(e) => e.into_mut(),
+                    Entry::Vacant(e) => e.insert(
+                        KokoroLexicon::load(&dir, accent)
+                            .map_err(|_| "The Kokoro pack is incomplete. Reinstall it in Settings.".to_string())?,
+                    ),
+                };
+                let phonemes = lexicon.phonemes(&normalized, english);
+                (inner.kokoro.as_ref().unwrap(), phonemes, sid)
             }
         };
 
@@ -191,7 +234,10 @@ impl Speech {
         if let Ok(mut inner) = self.inner.lock() {
             match engine {
                 Engine::Kitten => inner.kitten = None,
-                Engine::Kokoro => inner.kokoro = None,
+                Engine::Kokoro => {
+                    inner.kokoro = None;
+                    inner.lexicons.clear();
+                }
             }
         }
     }
@@ -208,6 +254,12 @@ mod tests {
         assert_eq!(got, vec![vec!['a' as i32, 'b' as i32, '.' as i32], vec!['c' as i32, '?' as i32]]);
     }
 
+    #[test]
+    fn refuses_an_unknown_kokoro_speaker() {
+        let err = Speech::default().synthesize(Path::new("/nonexistent"), Engine::Kokoro, "am_nobody", "Hi.", 1.0).unwrap_err();
+        assert!(err.contains("not in this version"), "{err}");
+    }
+
     /// End-to-end check against real models when `NVR_TEST_SHERPA_ROOT` points
     /// at a folder with the packs installed. Skipped otherwise.
     #[test]
@@ -216,14 +268,18 @@ mod tests {
         let speech = Speech::default();
         let root = PathBuf::from(root);
         let text = "Gary asked Arjun at 6:30 a.m. whether $4.99, or 3.5%, was fair.";
-        for (engine, speaker, dir) in [(Engine::Kitten, "expr-voice-2-m", KITTEN_DIR), (Engine::Kokoro, "bm_george", KOKORO_DIR)] {
+        for (engine, speaker, dir) in [
+            (Engine::Kitten, "expr-voice-2-m", KITTEN_DIR),
+            (Engine::Kokoro, "bm_george", KOKORO_DIR),
+            (Engine::Kokoro, "af_heart", KOKORO_DIR),
+        ] {
             if !root.join(dir).is_dir() {
                 continue;
             }
             let bytes = speech.synthesize(&root, engine, speaker, text, 1.0).expect("synthesize");
             assert!(bytes.len() > 44 + 24_000 * 2, "{engine:?} produced too little audio");
             if let Ok(out) = std::env::var("NVR_TEST_WAV_DIR") {
-                std::fs::write(format!("{out}/{engine:?}.wav"), &bytes).unwrap();
+                std::fs::write(format!("{out}/{engine:?}-{speaker}.wav"), &bytes).unwrap();
             }
         }
     }
